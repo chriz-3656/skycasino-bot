@@ -1,0 +1,27 @@
+{
+  "name": "discord-casino-economy-bot",
+  "version": "1.0.0",
+  "description": "Production-ready Discord casino economy bot built with discord.js v14 and MongoDB with JSON fallback.",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "economy",
+    "casino",
+    "discord.js"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "discord.js": "^14.21.0",
+    "dotenv": "^16.6.1",
+    "mongoose": "^8.19.1"
+  }
+}

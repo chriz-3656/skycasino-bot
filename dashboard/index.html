@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkyCasino Dashboard</title>
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <img src="/assets/botlogo.png" alt="SkyCasino logo" class="brand-logo" />
+        <div>
+          <p class="brand-kicker">Discord Casino Monitoring</p>
+          <h1>SkyCasino Dashboard</h1>
+        </div>
+      </div>
+      <div class="header-status">
+        <span id="status-badge" class="badge badge-offline">Starting</span>
+        <span id="storage-badge" class="badge">Storage</span>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="stats-grid">
+        <article class="panel stat-panel">
+          <div class="panel-head">
+            <h2>Bot</h2>
+            <span class="panel-tag">Runtime</span>
+          </div>
+          <div class="stat-list">
+            <div class="stat-row"><span>Tag</span><strong id="bot-tag">Starting...</strong></div>
+            <div class="stat-row"><span>Ping</span><strong id="bot-ping">-</strong></div>
+            <div class="stat-row"><span>Uptime</span><strong id="bot-uptime">-</strong></div>
+          </div>
+        </article>
+
+        <article class="panel stat-panel">
+          <div class="panel-head">
+            <h2>Discord</h2>
+            <span class="panel-tag">Cache</span>
+          </div>
+          <div class="stat-list">
+            <div class="stat-row"><span>Guilds</span><strong id="bot-guilds">0</strong></div>
+            <div class="stat-row"><span>Cached Users</span><strong id="bot-users">0</strong></div>
+            <div class="stat-row"><span>Prefix</span><strong id="bot-prefix">!</strong></div>
+          </div>
+        </article>
+
+        <article class="panel stat-panel">
+          <div class="panel-head">
+            <h2>Economy</h2>
+            <span class="panel-tag">Totals</span>
+          </div>
+          <div class="stat-list">
+            <div class="stat-row"><span>Total Users</span><strong id="eco-users">0</strong></div>
+            <div class="stat-row"><span>Wallet</span><strong id="eco-wallet">$0</strong></div>
+            <div class="stat-row"><span>Bank</span><strong id="eco-bank">$0</strong></div>
+          </div>
+        </article>
+
+        <article class="panel stat-panel">
+          <div class="panel-head">
+            <h2>Commands</h2>
+            <span class="panel-tag">Live</span>
+          </div>
+          <div class="stat-list">
+            <div class="stat-row"><span>Total Executed</span><strong id="cmd-total">0</strong></div>
+            <div class="stat-row"><span>Last Command</span><strong id="cmd-last">-</strong></div>
+            <div class="stat-row"><span>Last User</span><strong id="cmd-user">-</strong></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="charts-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Total Money Over Time</h2>
+            <span id="refresh-time" class="panel-tag">Waiting for data</span>
+          </div>
+          <canvas id="money-chart" height="180"></canvas>
+        </article>
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Command Usage Frequency</h2>
+            <span class="panel-tag">Top 10</span>
+          </div>
+          <canvas id="commands-chart" height="180"></canvas>
+        </article>
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Top Earning Users</h2>
+            <span class="panel-tag">Lifetime</span>
+          </div>
+          <canvas id="earnings-chart" height="180"></canvas>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Top Users</h2>
+            <span class="panel-tag">Net Worth</span>
+          </div>
+          <div id="top-users" class="stack-list"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Recent Activity</h2>
+            <span class="panel-tag">Latest 40</span>
+          </div>
+          <div id="activity-feed" class="activity-feed"></div>
+        </article>
+      </section>
+
+      <section class="panel admin-panel">
+        <div class="panel-head">
+          <h2>User Management</h2>
+          <span class="panel-tag">Admin Tools</span>
+        </div>
+
+        <div class="toolbar">
+          <label class="field grow">
+            <span>Search by User ID</span>
+            <input id="user-search" type="search" placeholder="Search user ID..." />
+          </label>
+          <label class="field">
+            <span>Admin Key</span>
+            <input id="admin-key" type="password" placeholder="ADMIN_KEY" />
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Wallet</th>
+                <th>Bank</th>
+                <th>Net Worth</th>
+                <th>Earnings</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-table"></tbody>
+          </table>
+        </div>
+
+        <div class="toolbar footer-toolbar">
+          <button id="prev-page" class="button button-muted" type="button">Previous</button>
+          <span id="page-state" class="panel-tag">Page 1</span>
+          <button id="next-page" class="button button-accent" type="button">Next</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Commands</h2>
+          <span class="panel-tag">Prefix + Slash</span>
+        </div>
+        <div id="commands-list" class="command-grid"></div>
+      </section>
+    </main>
+
+    <template id="user-actions-template">
+      <div class="table-actions">
+        <button class="button button-success add-wallet" type="button">+ Wallet</button>
+        <button class="button button-accent add-bank" type="button">+ Bank</button>
+        <button class="button button-danger reset-user" type="button">Reset</button>
+      </div>
+    </template>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

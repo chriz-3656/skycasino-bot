@@ -1,0 +1,15 @@
+{
+  "users": {
+    "1367867845375168645": {
+      "userId": "1367867845375168645",
+      "wallet": 2014,
+      "bank": 0,
+      "totalEarnings": 2816,
+      "lastDaily": "2026-04-02T10:16:27.307Z",
+      "lastWork": "2026-04-02T16:02:53.586Z",
+      "lastWorkDurationMs": 3300000,
+      "lastSlut": "2026-04-02T16:03:06.846Z",
+      "lastRob": null
+    }
+  }
+}
