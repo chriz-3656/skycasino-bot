@@ -101,24 +101,24 @@
       </section>
 
       <section class="content-grid">
-        <article class="panel">
+        <article class="panel fixed-panel">
           <div class="panel-head">
             <h2>Top Users</h2>
             <span class="panel-tag">Net Worth</span>
           </div>
-          <div id="top-users" class="stack-list"></div>
+          <div id="top-users" class="stack-list scroll-panel"></div>
         </article>
 
-        <article class="panel">
+        <article class="panel fixed-panel">
           <div class="panel-head">
             <h2>Recent Activity</h2>
             <span class="panel-tag">Latest 40</span>
           </div>
-          <div id="activity-feed" class="activity-feed"></div>
+          <div id="activity-feed" class="activity-feed scroll-panel"></div>
         </article>
       </section>
 
-      <section class="panel admin-panel">
+      <section class="panel admin-panel fixed-panel">
         <div class="panel-head">
           <h2>User Management</h2>
           <span class="panel-tag">Admin Tools</span>
@@ -135,7 +135,7 @@
           </label>
         </div>
 
-        <div class="table-wrap">
+        <div class="table-wrap scroll-panel">
           <table class="users-table">
             <thead>
               <tr>
@@ -158,12 +158,17 @@
         </div>
       </section>
 
-      <section class="panel">
+      <section class="panel collapsible-panel is-collapsed" id="commands-panel">
         <div class="panel-head">
           <h2>Commands</h2>
-          <span class="panel-tag">Prefix + Slash</span>
+          <div class="panel-actions">
+            <span class="panel-tag">Prefix + Slash</span>
+            <button id="commands-toggle" class="button button-muted panel-toggle" type="button" aria-expanded="false">Expand</button>
+          </div>
         </div>
-        <div id="commands-list" class="command-grid"></div>
+        <div id="commands-list-wrap" class="commands-wrap scroll-panel is-collapsed">
+          <div id="commands-list" class="command-grid"></div>
+        </div>
       </section>
     </main>
 

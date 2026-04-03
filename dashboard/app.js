@@ -8,7 +8,8 @@ const state = {
   adminKey: "",
   userPage: 1,
   userLimit: 12,
-  userSearch: ""
+  userSearch: "",
+  commandsExpanded: false
 };
 
 function formatDuration(ms) {
@@ -175,6 +176,22 @@ function renderCommands(items, prefix) {
       <p class="muted">${command.description}</p>
     </div>
   `).join("");
+}
+
+function syncCommandsPanel() {
+  const panel = document.getElementById("commands-panel");
+  const wrap = document.getElementById("commands-list-wrap");
+  const toggle = document.getElementById("commands-toggle");
+
+  if (!panel || !wrap || !toggle) {
+    return;
+  }
+
+  panel.classList.toggle("is-collapsed", !state.commandsExpanded);
+  wrap.classList.toggle("is-collapsed", !state.commandsExpanded);
+  wrap.classList.toggle("is-expanded", state.commandsExpanded);
+  toggle.textContent = state.commandsExpanded ? "Minimize" : "Expand";
+  toggle.setAttribute("aria-expanded", String(state.commandsExpanded));
 }
 
 function promptAmount(label) {
@@ -389,10 +406,16 @@ function bindToolbar() {
     state.userPage += 1;
     refreshUsers().catch((error) => setText("refresh-time", error.message));
   });
+
+  document.getElementById("commands-toggle").addEventListener("click", () => {
+    state.commandsExpanded = !state.commandsExpanded;
+    syncCommandsPanel();
+  });
 }
 
 async function start() {
   bindToolbar();
+  syncCommandsPanel();
 
   try {
     await refreshAll();
