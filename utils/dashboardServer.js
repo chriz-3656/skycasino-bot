@@ -260,7 +260,7 @@ async function serveStaticFile(response, requestPath) {
 
 function createDashboardServer(client) {
   return http.createServer(async (request, response) => {
-    const requestUrl = new URL(request.url, `http://${request.headers.host}`);
+    const requestUrl = new URL(request.url, `http://${request.headers.host || "localhost"}`);
 
     try {
       if (request.method === "GET" && requestUrl.pathname === "/api/stats") {
@@ -306,18 +306,25 @@ function createDashboardServer(client) {
 }
 
 async function startDashboardServer(client) {
+  const PORT = process.env.PORT || 3001;
   const server = createDashboardServer(client);
 
   await new Promise((resolve, reject) => {
     server.once("error", reject);
-    server.listen(client.config.dashboardPort, client.config.dashboardHost, () => {
+    server.listen(PORT, () => {
       server.off("error", reject);
       resolve();
     });
   });
 
   client.dashboardServer = server;
-  return `http://${client.config.dashboardHost}:${client.config.dashboardPort}`;
+  console.log(`Dashboard running on port ${PORT}`);
+
+  if (process.env.RAILWAY_PUBLIC_DOMAIN) {
+    return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`;
+  }
+
+  return `http://localhost:${PORT}`;
 }
 
 module.exports = {
