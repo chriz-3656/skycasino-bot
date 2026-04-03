@@ -5,6 +5,7 @@ const config = require("./config");
 const { initializeDatabase, isUsingMongo } = require("./utils/database");
 const { registerSlashCommands } = require("./utils/slashCommands");
 const { startDashboardServer } = require("./utils/dashboardServer");
+const { createInteractionHandler } = require("./utils/ui/interactionHandler");
 
 const client = new Client({
   intents: [
@@ -26,6 +27,7 @@ client.monitoring = {
   activityFeed: [],
   chartHistory: []
 };
+client.ui = createInteractionHandler(client);
 
 function loadCommands() {
   const commandsPath = path.join(__dirname, "commands");

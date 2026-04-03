@@ -35,6 +35,11 @@ function getInteractionArgs(command, interaction) {
 module.exports = {
   name: "interactionCreate",
   async execute(interaction, client) {
+    if ((interaction.isButton() || interaction.isStringSelectMenu()) && client.ui) {
+      await client.ui.handleComponent(interaction);
+      return;
+    }
+
     if (!interaction.isChatInputCommand() || !interaction.inGuild()) {
       return;
     }
