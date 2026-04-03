@@ -3,6 +3,7 @@ const currency = new Intl.NumberFormat("en-US", {
   currency: "USD",
   maximumFractionDigits: 0
 });
+const ADMIN_KEY_STORAGE_KEY = "skycasino_admin_key";
 
 const state = {
   adminKey: "",
@@ -178,6 +179,63 @@ function renderCommands(items, prefix) {
   `).join("");
 }
 
+function hasSavedAdminKey() {
+  return Boolean(state.adminKey);
+}
+
+function setAdminLockedMessage(message = "User management is locked until the admin key is saved.") {
+  const tbody = document.getElementById("users-table");
+  if (tbody) {
+    tbody.innerHTML = `<tr><td colspan="6" class="muted">${message}</td></tr>`;
+  }
+}
+
+function syncAdminPanel() {
+  const controls = document.getElementById("admin-controls");
+  const status = document.getElementById("admin-access-state");
+  const note = document.getElementById("admin-access-note");
+  const search = document.getElementById("user-search");
+  const prev = document.getElementById("prev-page");
+  const next = document.getElementById("next-page");
+  const clear = document.getElementById("clear-admin-key");
+  const unlocked = hasSavedAdminKey();
+
+  if (controls) {
+    controls.classList.toggle("is-locked", !unlocked);
+  }
+
+  if (search) {
+    search.disabled = !unlocked;
+  }
+
+  if (prev) {
+    prev.disabled = !unlocked;
+  }
+
+  if (next) {
+    next.disabled = !unlocked;
+  }
+
+  if (clear) {
+    clear.disabled = !unlocked;
+  }
+
+  if (status) {
+    status.textContent = unlocked ? "Unlocked" : "Locked";
+  }
+
+  if (note) {
+    note.textContent = unlocked
+      ? "Admin key saved in this browser. User management tools are unlocked."
+      : "Save the correct admin key to unlock user management tools in this browser.";
+  }
+
+  if (!unlocked) {
+    setText("page-state", "Locked");
+    setAdminLockedMessage();
+  }
+}
+
 function syncCommandsPanel() {
   const panel = document.getElementById("commands-panel");
   const wrap = document.getElementById("commands-list-wrap");
@@ -209,6 +267,10 @@ function promptAmount(label) {
 }
 
 async function adminPost(url, payload) {
+  if (!hasSavedAdminKey()) {
+    throw new Error("Save the admin key before using management actions.");
+  }
+
   const response = await fetch(url, {
     method: "POST",
     headers: {
@@ -224,6 +286,48 @@ async function adminPost(url, payload) {
   }
 
   return data;
+}
+
+function loadSavedAdminKey() {
+  const savedKey = window.localStorage.getItem(ADMIN_KEY_STORAGE_KEY) || "";
+  if (!savedKey) {
+    syncAdminPanel();
+    return;
+  }
+
+  state.adminKey = savedKey;
+  const input = document.getElementById("admin-key");
+  if (input) {
+    input.value = savedKey;
+  }
+  syncAdminPanel();
+}
+
+async function saveAdminKey() {
+  const input = document.getElementById("admin-key");
+  const value = input ? input.value.trim() : "";
+
+  if (!value) {
+    window.alert("Enter the admin key before saving.");
+    return;
+  }
+
+  state.adminKey = value;
+  window.localStorage.setItem(ADMIN_KEY_STORAGE_KEY, value);
+  syncAdminPanel();
+  await refreshUsers();
+}
+
+function clearAdminKey() {
+  state.adminKey = "";
+  window.localStorage.removeItem(ADMIN_KEY_STORAGE_KEY);
+
+  const input = document.getElementById("admin-key");
+  if (input) {
+    input.value = "";
+  }
+
+  syncAdminPanel();
 }
 
 function bindUserActions() {
@@ -279,6 +383,11 @@ function bindUserActions() {
 }
 
 async function refreshUsers() {
+  if (!hasSavedAdminKey()) {
+    setAdminLockedMessage();
+    return;
+  }
+
   const params = new URLSearchParams({
     page: String(state.userPage),
     limit: String(state.userLimit),
@@ -388,23 +497,42 @@ async function refreshAll() {
 
 function bindToolbar() {
   document.getElementById("user-search").addEventListener("input", (event) => {
+    if (!hasSavedAdminKey()) {
+      return;
+    }
     state.userSearch = event.target.value.trim();
     state.userPage = 1;
     refreshUsers().catch((error) => setText("refresh-time", error.message));
   });
 
   document.getElementById("admin-key").addEventListener("input", (event) => {
-    state.adminKey = event.target.value;
+    if (!event.target.value.trim() && !hasSavedAdminKey()) {
+      syncAdminPanel();
+    }
   });
 
   document.getElementById("prev-page").addEventListener("click", () => {
+    if (!hasSavedAdminKey()) {
+      return;
+    }
     state.userPage = Math.max(1, state.userPage - 1);
     refreshUsers().catch((error) => setText("refresh-time", error.message));
   });
 
   document.getElementById("next-page").addEventListener("click", () => {
+    if (!hasSavedAdminKey()) {
+      return;
+    }
     state.userPage += 1;
     refreshUsers().catch((error) => setText("refresh-time", error.message));
+  });
+
+  document.getElementById("save-admin-key").addEventListener("click", () => {
+    saveAdminKey().catch((error) => window.alert(error.message));
+  });
+
+  document.getElementById("clear-admin-key").addEventListener("click", () => {
+    clearAdminKey();
   });
 
   document.getElementById("commands-toggle").addEventListener("click", () => {
@@ -415,6 +543,7 @@ function bindToolbar() {
 
 async function start() {
   bindToolbar();
+  loadSavedAdminKey();
   syncCommandsPanel();
 
   try {

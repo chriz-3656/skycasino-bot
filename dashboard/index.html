@@ -124,37 +124,51 @@
           <span class="panel-tag">Admin Tools</span>
         </div>
 
-        <div class="toolbar">
+        <div class="toolbar admin-auth-toolbar">
           <label class="field grow">
-            <span>Search by User ID</span>
-            <input id="user-search" type="search" placeholder="Search user ID..." />
-          </label>
-          <label class="field">
             <span>Admin Key</span>
             <input id="admin-key" type="password" placeholder="ADMIN_KEY" />
           </label>
+          <button id="save-admin-key" class="button button-accent" type="button">Save Key</button>
+          <button id="clear-admin-key" class="button button-muted" type="button">Clear</button>
+          <span id="admin-access-state" class="panel-tag">Locked</span>
         </div>
 
-        <div class="table-wrap scroll-panel">
-          <table class="users-table">
-            <thead>
-              <tr>
-                <th>User ID</th>
-                <th>Wallet</th>
-                <th>Bank</th>
-                <th>Net Worth</th>
-                <th>Earnings</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="users-table"></tbody>
-          </table>
-        </div>
+        <p id="admin-access-note" class="admin-note">Save the correct admin key to unlock user management tools in this browser.</p>
 
-        <div class="toolbar footer-toolbar">
-          <button id="prev-page" class="button button-muted" type="button">Previous</button>
-          <span id="page-state" class="panel-tag">Page 1</span>
-          <button id="next-page" class="button button-accent" type="button">Next</button>
+        <div id="admin-controls" class="admin-controls is-locked">
+          <div class="toolbar">
+            <label class="field grow">
+              <span>Search by User ID</span>
+              <input id="user-search" type="search" placeholder="Search user ID..." disabled />
+            </label>
+          </div>
+
+          <div class="table-wrap scroll-panel">
+            <table class="users-table">
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Wallet</th>
+                  <th>Bank</th>
+                  <th>Net Worth</th>
+                  <th>Earnings</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-table">
+                <tr>
+                  <td colspan="6" class="muted">User management is locked until the admin key is saved.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="toolbar footer-toolbar">
+            <button id="prev-page" class="button button-muted" type="button" disabled>Previous</button>
+            <span id="page-state" class="panel-tag">Locked</span>
+            <button id="next-page" class="button button-accent" type="button" disabled>Next</button>
+          </div>
         </div>
       </section>
 

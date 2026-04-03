@@ -215,6 +215,10 @@ canvas {
   justify-content: flex-end;
 }
 
+.admin-auth-toolbar {
+  align-items: center;
+}
+
 .field {
   display: grid;
   gap: 8px;
@@ -311,6 +315,11 @@ canvas {
   border-color: var(--border);
 }
 
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .command-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -360,12 +369,29 @@ canvas {
   flex-direction: column;
 }
 
+.admin-controls {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.admin-controls.is-locked {
+  opacity: 0.72;
+}
+
 .admin-panel .table-wrap {
   flex: 1 1 auto;
 }
 
 .panel-toggle {
   min-width: 92px;
+}
+
+.admin-note {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .activity-main {
