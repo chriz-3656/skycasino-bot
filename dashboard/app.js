@@ -509,11 +509,21 @@ async function refreshStats() {
 }
 
 async function refreshAll() {
-  await Promise.all([
+  const results = await Promise.allSettled([
     refreshStats(),
     refreshUsers(),
     refreshActivity()
   ]);
+
+  const failed = results.find((result, index) => result.status === "rejected" && index !== 1);
+  if (failed) {
+    throw failed.reason;
+  }
+
+  const usersResult = results[1];
+  if (usersResult.status === "rejected") {
+    setText("page-state", "Admin fetch failed");
+  }
 }
 
 function bindToolbar() {
