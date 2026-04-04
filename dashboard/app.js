@@ -288,6 +288,28 @@ async function adminPost(url, payload) {
   return data;
 }
 
+async function adminFetch(url, options = {}) {
+  if (!hasSavedAdminKey()) {
+    throw new Error("Save the admin key before using management actions.");
+  }
+
+  const response = await fetch(url, {
+    cache: "no-store",
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      "x-admin-key": state.adminKey
+    }
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || "Admin request failed.");
+  }
+
+  return data;
+}
+
 function loadSavedAdminKey() {
   const savedKey = window.localStorage.getItem(ADMIN_KEY_STORAGE_KEY) || "";
   if (!savedKey) {
@@ -393,8 +415,7 @@ async function refreshUsers() {
     limit: String(state.userLimit),
     search: state.userSearch
   });
-  const response = await fetch(`/api/users?${params.toString()}`, { cache: "no-store" });
-  const data = await response.json();
+  const data = await adminFetch(`/api/users?${params.toString()}`);
   const tbody = document.getElementById("users-table");
 
   if (!data.items.length) {

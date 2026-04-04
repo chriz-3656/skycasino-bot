@@ -252,6 +252,14 @@ async function handleAdminResetUser(client, request, response) {
   });
 }
 
+async function handleUsersRequest(client, request, response, requestUrl) {
+  if (!requireDashboardAuth(client, request, response) || !requireAdminKey(client, request, response)) {
+    return;
+  }
+
+  sendJson(response, 200, await buildUsersPayload(requestUrl));
+}
+
 async function serveStaticFile(response, requestPath) {
   const filePath = requestPath === "/" ? "/index.html" : requestPath;
   const absolutePath = path.join(DASHBOARD_DIR, filePath);
@@ -280,10 +288,6 @@ async function serveStaticFile(response, requestPath) {
 
 function createDashboardServer(client) {
   return http.createServer(async (request, response) => {
-    if (!requireDashboardAuth(client, request, response) && request.url.startsWith("/api/")) {
-      return;
-    }
-
     const requestUrl = new URL(request.url, `http://${request.headers.host || "localhost"}`);
 
     try {
@@ -293,7 +297,7 @@ function createDashboardServer(client) {
       }
 
       if (request.method === "GET" && requestUrl.pathname === "/api/users") {
-        sendJson(response, 200, await buildUsersPayload(requestUrl));
+        await handleUsersRequest(client, request, response, requestUrl);
         return;
       }
 
