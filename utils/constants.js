@@ -1,8 +1,10 @@
+const config = require("../config");
+
 module.exports = {
   limits: {
-    maxAmount: 1_000_000_000,
+    maxAmount: config.security.maxTransactionAmount,
     maxBalance: 10_000_000_000,
-    maxBet: 500_000,
+    maxBet: config.security.maxBet,
     robMinimumVictimWallet: 500,
     robMinimumSelfWallet: 250,
     leaderboardPageSize: 10,

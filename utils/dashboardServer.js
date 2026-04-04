@@ -8,6 +8,7 @@ const {
   listUsers
 } = require("./economyService");
 const { isUsingMongo } = require("./database");
+const { logError } = require("./logger");
 
 const DASHBOARD_DIR = path.join(__dirname, "..", "dashboard");
 const CONTENT_TYPES = {
@@ -32,9 +33,14 @@ function sendNoContent(response, statusCode = 204) {
 
 async function readJsonBody(request) {
   const chunks = [];
+  let totalLength = 0;
 
   for await (const chunk of request) {
     chunks.push(chunk);
+    totalLength += chunk.length;
+    if (totalLength > 100_000) {
+      throw new Error("Request body too large.");
+    }
   }
 
   if (!chunks.length) {
@@ -178,8 +184,22 @@ function requireAdminKey(client, request, response) {
   return true;
 }
 
+function requireDashboardAuth(client, request, response) {
+  if (!client.config.dashboardAuthToken) {
+    return true;
+  }
+
+  const providedToken = request.headers["x-dashboard-auth"];
+  if (providedToken !== client.config.dashboardAuthToken) {
+    sendJson(response, 401, { error: "Dashboard authentication required." });
+    return false;
+  }
+
+  return true;
+}
+
 async function handleAdminAddMoney(client, request, response) {
-  if (!requireAdminKey(client, request, response)) {
+  if (!requireDashboardAuth(client, request, response) || !requireAdminKey(client, request, response)) {
     return;
   }
 
@@ -207,7 +227,7 @@ async function handleAdminAddMoney(client, request, response) {
 }
 
 async function handleAdminResetUser(client, request, response) {
-  if (!requireAdminKey(client, request, response)) {
+  if (!requireDashboardAuth(client, request, response) || !requireAdminKey(client, request, response)) {
     return;
   }
 
@@ -260,6 +280,10 @@ async function serveStaticFile(response, requestPath) {
 
 function createDashboardServer(client) {
   return http.createServer(async (request, response) => {
+    if (!requireDashboardAuth(client, request, response) && request.url.startsWith("/api/")) {
+      return;
+    }
+
     const requestUrl = new URL(request.url, `http://${request.headers.host || "localhost"}`);
 
     try {
@@ -300,6 +324,10 @@ function createDashboardServer(client) {
 
       await serveStaticFile(response, requestUrl.pathname);
     } catch (error) {
+      logError("dashboard_request_failed", error, {
+        method: request.method,
+        url: request.url
+      });
       sendJson(response, 500, { error: error.message || "Dashboard request failed." });
     }
   });

@@ -1,6 +1,7 @@
 const { errorEmbed, warningEmbed } = require("../utils/embeds");
 const { formatDuration } = require("../utils/formatters");
 const { checkCommandRateLimit } = require("../utils/rateLimiter");
+const { logCommandUsage, logError } = require("../utils/logger");
 
 module.exports = {
   name: "messageCreate",
@@ -40,6 +41,11 @@ module.exports = {
 
     try {
       await command.execute(message, args, client);
+      logCommandUsage(command.name, {
+        userId: message.author.id,
+        source: "prefix",
+        guildId: message.guild.id
+      });
       client.monitoring.totalCommands += 1;
       client.monitoring.commandsByName[command.name] = (client.monitoring.commandsByName[command.name] || 0) + 1;
       client.monitoring.lastCommand = {
@@ -65,6 +71,12 @@ module.exports = {
       }
     } catch (error) {
       console.error(`Command failed: ${commandName}`, error);
+      logError("prefix_command_failed", error, {
+        commandName,
+        userId: message.author.id,
+        source: "prefix",
+        guildId: message.guild.id
+      });
       client.monitoring.activityFeed.unshift({
         id: `${Date.now()}-${message.author.id}-${commandName}`,
         type: "command",

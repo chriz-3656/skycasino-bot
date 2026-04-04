@@ -2,6 +2,7 @@ const { MessageFlags } = require("discord.js");
 const { errorEmbed, warningEmbed } = require("../utils/embeds");
 const { formatDuration } = require("../utils/formatters");
 const { checkCommandRateLimit } = require("../utils/rateLimiter");
+const { logCommandUsage, logError } = require("../utils/logger");
 
 function getInteractionArgs(command, interaction) {
   if (!Array.isArray(command.slashArgOrder)) {
@@ -66,6 +67,11 @@ module.exports = {
     try {
       const args = getInteractionArgs(command, interaction);
       await command.execute(interaction, args, client);
+      logCommandUsage(command.name, {
+        userId: interaction.user.id,
+        source: "slash",
+        guildId: interaction.guildId
+      });
       client.monitoring.totalCommands += 1;
       client.monitoring.commandsByName[command.name] = (client.monitoring.commandsByName[command.name] || 0) + 1;
       client.monitoring.lastCommand = {
@@ -91,6 +97,12 @@ module.exports = {
       }
     } catch (error) {
       console.error(`Slash command failed: ${interaction.commandName}`, error);
+      logError("slash_command_failed", error, {
+        commandName: interaction.commandName,
+        userId: interaction.user.id,
+        source: "slash",
+        guildId: interaction.guildId
+      });
       client.monitoring.activityFeed.unshift({
         id: `${Date.now()}-${interaction.user.id}-${interaction.commandName}`,
         type: "command",

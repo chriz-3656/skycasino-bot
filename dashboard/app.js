@@ -451,7 +451,7 @@ async function refreshStats() {
   storageBadge.textContent = data.bot.storage;
 
   setText("bot-tag", data.bot.tag);
-  setText("bot-ping", `${data.bot.pingMs} ms`);
+  setText("bot-ping", `${data.bot.pingMs}`);
   setText("bot-uptime", formatDuration(data.bot.uptimeMs));
   setText("bot-guilds", String(data.bot.guilds));
   setText("bot-users", String(data.bot.cachedUsers));

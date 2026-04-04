@@ -19,14 +19,18 @@ module.exports = {
   ],
   slashArgOrder: ["user"],
   async execute(context) {
-    const target = getTargetUser(context) || getActor(context);
-    const user = await fetchUser(target.id);
+    try {
+      const target = getTargetUser(context) || getActor(context);
+      const user = await fetchUser(target.id);
 
-    const embed = infoEmbed(
-      "💰 Balance",
-      `**User:** ${formatUserMention(target)}\n**Wallet:** ${formatCurrency(user.wallet)}\n**Bank:** ${formatCurrency(user.bank)}\n**Net Worth:** ${formatCurrency(user.wallet + user.bank)}\n**Lifetime Earnings:** ${formatCurrency(user.totalEarnings)}`
-    );
+      const embed = infoEmbed(
+        "💰 Balance",
+        `**User:** ${formatUserMention(target)}\n**Wallet:** ${formatCurrency(user.wallet)}\n**Bank:** ${formatCurrency(user.bank)}\n**Net Worth:** ${formatCurrency(user.wallet + user.bank)}\n**Lifetime Earnings:** ${formatCurrency(user.totalEarnings)}`
+      );
 
-    await safeReply(context, { embeds: [embed] });
+      await safeReply(context, { embeds: [embed] });
+    } catch (error) {
+      await safeReply(context, { embeds: [infoEmbed("Balance Error", error.message || "Unable to fetch that balance right now.")], ephemeral: true });
+    }
   }
 };

@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const config = require("../config");
 const User = require("../models/User");
 const { limits } = require("./constants");
+const { logError } = require("./logger");
 
 const DATA_DIR = path.join(__dirname, "..", "data");
 const DATA_FILE = path.join(DATA_DIR, "economy.json");
@@ -12,6 +13,7 @@ let useMongo = false;
 let jsonState = { users: {} };
 let jsonLoaded = false;
 const userLocks = new Map();
+const userCache = new Map();
 
 function clampStoredCurrency(value) {
   const safeValue = Number.isFinite(value) ? Math.floor(value) : 0;
@@ -41,6 +43,37 @@ function normalizeUser(user) {
     bank: Number.isFinite(user.bank) ? clampStoredCurrency(user.bank) : base.bank,
     totalEarnings: Number.isFinite(user.totalEarnings) ? clampStoredCurrency(user.totalEarnings) : base.totalEarnings
   };
+}
+
+function getCachedUser(userId) {
+  const entry = userCache.get(userId);
+  if (!entry) {
+    return null;
+  }
+
+  if (Date.now() > entry.expiresAt) {
+    userCache.delete(userId);
+    return null;
+  }
+
+  return { ...entry.user };
+}
+
+function setCachedUser(user) {
+  if (!user?.userId) {
+    return;
+  }
+
+  userCache.set(user.userId, {
+    user: normalizeUser(user),
+    expiresAt: Date.now() + config.economy.cacheTtlMs
+  });
+}
+
+function invalidateUserCache(userId) {
+  if (userId) {
+    userCache.delete(userId);
+  }
 }
 
 async function ensureJsonLoaded() {
@@ -89,6 +122,7 @@ async function initializeDatabase(mongoUri) {
     await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 5000
     });
+    await User.syncIndexes();
     useMongo = true;
   } catch (error) {
     if (isProduction) {
@@ -101,6 +135,11 @@ async function initializeDatabase(mongoUri) {
 }
 
 async function getUser(userId) {
+  const cached = getCachedUser(userId);
+  if (cached) {
+    return cached;
+  }
+
   if (useMongo) {
     const user = await User.findOneAndUpdate(
       { userId },
@@ -112,7 +151,9 @@ async function getUser(userId) {
         lean: true
       }
     );
-    return normalizeUser(user);
+    const normalized = normalizeUser(user);
+    setCachedUser(normalized);
+    return normalized;
   }
 
   await ensureJsonLoaded();
@@ -121,7 +162,9 @@ async function getUser(userId) {
     await saveJson();
   }
 
-  return normalizeUser(jsonState.users[userId]);
+  const normalized = normalizeUser(jsonState.users[userId]);
+  setCachedUser(normalized);
+  return normalized;
 }
 
 async function saveUser(user) {
@@ -132,12 +175,14 @@ async function saveUser(user) {
       upsert: true,
       setDefaultsOnInsert: true
     });
+    setCachedUser(normalized);
     return normalized;
   }
 
   await ensureJsonLoaded();
   jsonState.users[normalized.userId] = normalized;
   await saveJson();
+  setCachedUser(normalized);
   return normalized;
 }
 
@@ -295,7 +340,9 @@ async function updateUserById(userId, updater) {
 
     const updated = await updater(normalizeUser(current.toObject()));
     await User.updateOne({ userId }, normalizeUser(updated), { upsert: true });
-    return normalizeUser(updated);
+    const normalized = normalizeUser(updated);
+    setCachedUser(normalized);
+    return normalized;
   }
 
   await ensureJsonLoaded();
@@ -303,7 +350,34 @@ async function updateUserById(userId, updater) {
   const updated = normalizeUser(await updater(current));
   jsonState.users[userId] = updated;
   await saveJson();
+  setCachedUser(updated);
   return updated;
+}
+
+async function findOneAndUpdateUser(filter, update, options = {}) {
+  if (!useMongo) {
+    throw new Error("Atomic Mongo updates require MongoDB.");
+  }
+
+  try {
+    const user = await User.findOneAndUpdate(
+      filter,
+      update,
+      {
+        new: true,
+        ...options
+      }
+    );
+
+    if (user?.userId) {
+      setCachedUser(user.toObject ? user.toObject() : user);
+    }
+
+    return user;
+  } catch (error) {
+    logError("database_find_one_and_update_failed", error, { filter });
+    throw error;
+  }
 }
 
 async function withUserLocks(userIds, task) {
@@ -349,7 +423,10 @@ module.exports = {
   getEconomyOverview,
   listUsers,
   updateUserById,
+  findOneAndUpdateUser,
   initializeDatabase,
   withUserLocks,
+  invalidateUserCache,
+  setCachedUser,
   isUsingMongo
 };

@@ -19,25 +19,29 @@ module.exports = {
   ],
   slashArgOrder: ["amount"],
   async execute(context, args) {
-    const actor = getActor(context);
-    const profile = await fetchUser(actor.id);
-    const parsed = parseAmount(args[0], profile.wallet);
-    if (parsed.error) {
-      return safeReply(context, { embeds: [errorEmbed("Invalid Amount", parsed.error)], ephemeral: true });
-    }
+    try {
+      const actor = getActor(context);
+      const profile = await fetchUser(actor.id);
+      const parsed = parseAmount(args[0], profile.wallet);
+      if (parsed.error) {
+        return safeReply(context, { embeds: [errorEmbed("Invalid Amount", parsed.error)], ephemeral: true });
+      }
 
-    if (parsed.amount > profile.wallet) {
-      return safeReply(context, { embeds: [errorEmbed("Insufficient Funds", "You do not have that much money in your wallet.")], ephemeral: true });
-    }
+      if (parsed.amount > profile.wallet) {
+        return safeReply(context, { embeds: [errorEmbed("Insufficient Funds", "You do not have that much money in your wallet.")], ephemeral: true });
+      }
 
-    const updated = await transferToBank(actor.id, parsed.amount);
-    return safeReply(context, {
-      embeds: [
-        successEmbed(
-          "🏦 Deposit Successful",
-          `Deposited ${formatCurrency(parsed.amount)} into your bank.\n**Wallet:** ${formatCurrency(updated.wallet)}\n**Bank:** ${formatCurrency(updated.bank)}`
-        )
-      ]
-    });
+      const updated = await transferToBank(actor.id, parsed.amount);
+      return safeReply(context, {
+        embeds: [
+          successEmbed(
+            "🏦 Deposit Successful",
+            `Deposited ${formatCurrency(parsed.amount)} into your bank.\n**Wallet:** ${formatCurrency(updated.wallet)}\n**Bank:** ${formatCurrency(updated.bank)}`
+          )
+        ]
+      });
+    } catch (error) {
+      return safeReply(context, { embeds: [errorEmbed("Deposit Error", error.message)], ephemeral: true });
+    }
   }
 };
