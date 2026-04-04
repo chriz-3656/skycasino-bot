@@ -14,251 +14,213 @@
     <div class="background-orb orb-left"></div>
     <div class="background-orb orb-right"></div>
 
-    <div class="dashboard-shell">
-      <aside class="sidebar">
-        <div class="sidebar-brand">
-          <img src="/assets/botlogo.png" alt="SkyCasino logo" class="brand-logo" />
+    <header class="topbar">
+      <div class="brand-block">
+        <img src="/assets/botlogo.png" alt="SkyCasino logo" class="brand-logo" />
+        <div>
+          <p class="eyebrow">Discord Casino Monitoring</p>
+          <h1>SkyCasino Dashboard</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="refresh-time" class="panel-tag">Waiting for data</span>
+        <span id="status-badge" class="badge badge-offline">Starting</span>
+        <span id="storage-badge" class="badge">Storage</span>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section class="summary-grid">
+        <article class="metric-card metric-card-magenta">
+          <p class="metric-label">Bot Latency</p>
+          <div class="metric-value"><span id="bot-ping">-</span><small>ms</small></div>
+          <p class="metric-subtle">Runtime connectivity and websocket health</p>
+        </article>
+
+        <article class="metric-card metric-card-cyan">
+          <p class="metric-label">Uptime</p>
+          <div class="metric-value metric-text"><span id="bot-uptime">-</span></div>
+          <p class="metric-subtle">Continuous runtime since the last restart</p>
+        </article>
+
+        <article class="metric-card metric-card-deep">
+          <p class="metric-label">Tracked Users</p>
+          <div class="metric-value metric-number"><span id="eco-users">0</span></div>
+          <p class="metric-subtle">Economy profiles currently stored</p>
+        </article>
+
+        <article class="metric-card metric-card-deep">
+          <p class="metric-label">Commands Run</p>
+          <div class="metric-value metric-number"><span id="cmd-total">0</span></div>
+          <p class="metric-subtle">Total command executions across the bot</p>
+        </article>
+      </section>
+
+      <section class="info-strip">
+        <article class="mini-panel">
+          <span class="mini-label">Bot Tag</span>
+          <strong id="bot-tag">Starting...</strong>
+        </article>
+        <article class="mini-panel">
+          <span class="mini-label">Prefix</span>
+          <strong id="bot-prefix">!</strong>
+        </article>
+        <article class="mini-panel">
+          <span class="mini-label">Guilds</span>
+          <strong id="bot-guilds">0</strong>
+        </article>
+        <article class="mini-panel">
+          <span class="mini-label">Cached Users</span>
+          <strong id="bot-users">0</strong>
+        </article>
+        <article class="mini-panel">
+          <span class="mini-label">Wallet Total</span>
+          <strong id="eco-wallet">$0</strong>
+        </article>
+        <article class="mini-panel">
+          <span class="mini-label">Bank Total</span>
+          <strong id="eco-bank">$0</strong>
+        </article>
+        <article class="mini-panel">
+          <span class="mini-label">Last Command</span>
+          <strong id="cmd-last">-</strong>
+        </article>
+        <article class="mini-panel">
+          <span class="mini-label">Last User</span>
+          <strong id="cmd-user">-</strong>
+        </article>
+      </section>
+
+      <section class="analytics-grid">
+        <article class="panel panel-wide">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow small">Economy Trend</p>
+              <h2>Total Money Over Time</h2>
+            </div>
+            <span class="panel-tag">Realtime</span>
+          </div>
+          <canvas id="money-chart" height="180"></canvas>
+        </article>
+
+        <article class="panel panel-side">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow small">Command Usage</p>
+              <h2>Command Frequency</h2>
+            </div>
+            <span class="panel-tag">Top 10</span>
+          </div>
+          <canvas id="commands-chart" height="180"></canvas>
+        </article>
+
+        <article class="panel panel-side">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow small">High Earners</p>
+              <h2>Top Earning Users</h2>
+            </div>
+            <span class="panel-tag">Lifetime</span>
+          </div>
+          <canvas id="earnings-chart" height="180"></canvas>
+        </article>
+      </section>
+
+      <section class="feed-grid">
+        <article class="panel fixed-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow small">Net Worth Ranking</p>
+              <h2>Top Users</h2>
+            </div>
+            <span class="panel-tag">Live</span>
+          </div>
+          <div id="top-users" class="stack-list scroll-panel"></div>
+        </article>
+
+        <article class="panel fixed-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow small">Audit Trail</p>
+              <h2>Recent Activity</h2>
+            </div>
+            <span class="panel-tag">Latest 40</span>
+          </div>
+          <div id="activity-feed" class="activity-feed scroll-panel"></div>
+        </article>
+      </section>
+
+      <section class="panel admin-panel fixed-panel">
+        <div class="panel-head">
           <div>
-            <p class="sidebar-kicker">Casino CRM</p>
-            <h1>SkyCasino</h1>
+            <p class="eyebrow small">Protected Controls</p>
+            <h2>User Management</h2>
           </div>
+          <span id="admin-access-state" class="panel-tag">Locked</span>
         </div>
 
-        <nav class="sidebar-nav">
-          <div class="nav-group">
-            <p class="nav-label">Overview</p>
-            <button class="nav-link">Profile</button>
-            <button class="nav-link">Reports</button>
-            <button class="nav-link is-active">Graphs</button>
-            <button class="nav-link">Texts</button>
-          </div>
-
-          <div class="nav-group">
-            <p class="nav-label">Channels</p>
-            <button class="nav-link">Dashboard Feed</button>
-            <button class="nav-link">Economy Alerts</button>
-            <button class="nav-link">Live Chat</button>
-          </div>
-
-          <div class="nav-group">
-            <p class="nav-label">Ticket Status</p>
-            <button class="nav-link">Created</button>
-            <button class="nav-link">Open</button>
-            <button class="nav-link">Solved</button>
-            <button class="nav-link">Archived</button>
-          </div>
-        </nav>
-
-        <div class="sidebar-download">
-          <p class="download-title">Full Monitoring Report</p>
-          <p class="download-copy">Live dashboard for commands, users, economy trends, and admin controls.</p>
-          <button id="commands-toggle" class="button download-button" type="button" aria-expanded="false">Expand Commands</button>
+        <div class="toolbar admin-auth-toolbar">
+          <label class="field grow">
+            <span>Admin Key</span>
+            <input id="admin-key" type="password" placeholder="ADMIN_KEY" />
+          </label>
+          <button id="save-admin-key" class="button button-accent" type="button">Save Key</button>
+          <button id="clear-admin-key" class="button button-muted" type="button">Clear</button>
         </div>
-      </aside>
 
-      <main class="workspace">
-        <header class="workspace-topbar">
-          <div class="topbar-copy">
-            <p class="eyebrow">Discord Casino Monitoring</p>
-            <h2>Operations Dashboard</h2>
-          </div>
-          <div class="header-status">
-            <span id="status-badge" class="badge badge-offline">Starting</span>
-            <span id="storage-badge" class="badge">Storage</span>
-          </div>
-        </header>
+        <p id="admin-access-note" class="admin-note">Save the correct admin key to unlock user management tools in this browser.</p>
 
-        <section class="hero-grid">
-          <article class="metric-card metric-card-magenta">
-            <p class="metric-label">Avg Bot Latency</p>
-            <div class="metric-value"><span id="bot-ping">-</span><small>ms</small></div>
-            <p class="metric-subtle">Prefix <strong id="bot-prefix">!</strong> • Tag <strong id="bot-tag">Starting...</strong></p>
-          </article>
-
-          <article class="metric-card metric-card-cyan">
-            <p class="metric-label">Runtime Uptime</p>
-            <div class="metric-value"><span id="bot-uptime">-</span></div>
-            <p class="metric-subtle">Guilds <strong id="bot-guilds">0</strong> • Users <strong id="bot-users">0</strong></p>
-          </article>
-
-          <article class="status-stack">
-            <div class="status-chip">
-              <div>
-                <strong>Total Users</strong>
-                <p>Tracked economy profiles</p>
-              </div>
-              <span id="eco-users" class="status-pill">0</span>
-            </div>
-            <div class="status-chip">
-              <div>
-                <strong>Total Commands</strong>
-                <p>Executed across the bot</p>
-              </div>
-              <span id="cmd-total" class="status-pill status-pill-alt">0</span>
-            </div>
-          </article>
-
-          <article class="insight-card">
-            <div class="panel-head compact">
-              <div>
-                <p class="eyebrow small">Live Economy</p>
-                <h3>Wallet and Bank Totals</h3>
-              </div>
-              <span id="refresh-time" class="panel-tag">Waiting for data</span>
-            </div>
-            <div class="insight-stats">
-              <div>
-                <span>Wallet</span>
-                <strong id="eco-wallet">$0</strong>
-              </div>
-              <div>
-                <span>Bank</span>
-                <strong id="eco-bank">$0</strong>
-              </div>
-              <div>
-                <span>Last Command</span>
-                <strong id="cmd-last">-</strong>
-              </div>
-              <div>
-                <span>Last User</span>
-                <strong id="cmd-user">-</strong>
-              </div>
-            </div>
-          </article>
-        </section>
-
-        <section class="analytics-grid">
-          <article class="panel panel-wide">
-            <div class="panel-head">
-              <div>
-                <p class="eyebrow small">Trendline</p>
-                <h3>Total Money Over Time</h3>
-              </div>
-              <span class="panel-tag">Realtime</span>
-            </div>
-            <canvas id="money-chart" height="180"></canvas>
-          </article>
-
-          <article class="panel panel-compact">
-            <div class="panel-head">
-              <div>
-                <p class="eyebrow small">Top Performers</p>
-                <h3>Top Earning Users</h3>
-              </div>
-              <span class="panel-tag">Lifetime</span>
-            </div>
-            <canvas id="earnings-chart" height="180"></canvas>
-          </article>
-
-          <article class="panel panel-compact">
-            <div class="panel-head">
-              <div>
-                <p class="eyebrow small">Usage</p>
-                <h3>Command Frequency</h3>
-              </div>
-              <span class="panel-tag">Top 10</span>
-            </div>
-            <canvas id="commands-chart" height="180"></canvas>
-          </article>
-        </section>
-
-        <section class="detail-grid">
-          <article class="panel fixed-panel">
-            <div class="panel-head">
-              <div>
-                <p class="eyebrow small">Leaderboard</p>
-                <h3>Top Users</h3>
-              </div>
-              <span class="panel-tag">Net Worth</span>
-            </div>
-            <div id="top-users" class="stack-list scroll-panel"></div>
-          </article>
-
-          <article class="panel fixed-panel">
-            <div class="panel-head">
-              <div>
-                <p class="eyebrow small">Activity Log</p>
-                <h3>Recent Activity</h3>
-              </div>
-              <span class="panel-tag">Latest 40</span>
-            </div>
-            <div id="activity-feed" class="activity-feed scroll-panel"></div>
-          </article>
-        </section>
-
-        <section class="panel admin-panel fixed-panel">
-          <div class="panel-head">
-            <div>
-              <p class="eyebrow small">Admin Controls</p>
-              <h3>User Management</h3>
-            </div>
-            <span id="admin-access-state" class="panel-tag">Locked</span>
-          </div>
-
-          <div class="toolbar admin-auth-toolbar">
+        <div id="admin-controls" class="admin-controls is-locked">
+          <div class="toolbar">
             <label class="field grow">
-              <span>Admin Key</span>
-              <input id="admin-key" type="password" placeholder="ADMIN_KEY" />
+              <span>Search by User ID</span>
+              <input id="user-search" type="search" placeholder="Search user ID..." disabled />
             </label>
-            <button id="save-admin-key" class="button button-accent" type="button">Save Key</button>
-            <button id="clear-admin-key" class="button button-muted" type="button">Clear</button>
           </div>
 
-          <p id="admin-access-note" class="admin-note">Save the correct admin key to unlock user management tools in this browser.</p>
-
-          <div id="admin-controls" class="admin-controls is-locked">
-            <div class="toolbar">
-              <label class="field grow">
-                <span>Search by User ID</span>
-                <input id="user-search" type="search" placeholder="Search user ID..." disabled />
-              </label>
-            </div>
-
-            <div class="table-wrap scroll-panel">
-              <table class="users-table">
-                <thead>
-                  <tr>
-                    <th>User ID</th>
-                    <th>Wallet</th>
-                    <th>Bank</th>
-                    <th>Net Worth</th>
-                    <th>Earnings</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="users-table">
-                  <tr>
-                    <td colspan="6" class="muted">User management is locked until the admin key is saved.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="toolbar footer-toolbar">
-              <button id="prev-page" class="button button-muted" type="button" disabled>Previous</button>
-              <span id="page-state" class="panel-tag">Locked</span>
-              <button id="next-page" class="button button-accent" type="button" disabled>Next</button>
-            </div>
+          <div class="table-wrap scroll-panel">
+            <table class="users-table">
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Wallet</th>
+                  <th>Bank</th>
+                  <th>Net Worth</th>
+                  <th>Earnings</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-table">
+                <tr>
+                  <td colspan="6" class="muted">User management is locked until the admin key is saved.</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        </section>
 
-        <section class="panel collapsible-panel is-collapsed" id="commands-panel">
-          <div class="panel-head">
-            <div>
-              <p class="eyebrow small">Command Catalog</p>
-              <h3>Commands</h3>
-            </div>
-            <div class="panel-actions">
-              <span class="panel-tag">Prefix + Slash</span>
-            </div>
+          <div class="toolbar footer-toolbar">
+            <button id="prev-page" class="button button-muted" type="button" disabled>Previous</button>
+            <span id="page-state" class="panel-tag">Locked</span>
+            <button id="next-page" class="button button-accent" type="button" disabled>Next</button>
           </div>
-          <div id="commands-list-wrap" class="commands-wrap scroll-panel is-collapsed">
-            <div id="commands-list" class="command-grid"></div>
-          </div>
-        </section>
-      </main>
-    </div>
+        </div>
+      </section>
 
-    <script src="/app.js"></script>
+      <section class="panel collapsible-panel is-collapsed" id="commands-panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow small">Reference</p>
+            <h2>Commands</h2>
+          </div>
+          <div class="panel-actions">
+            <span class="panel-tag">Prefix + Slash</span>
+            <button id="commands-toggle" class="button button-muted panel-toggle" type="button" aria-expanded="false">Expand</button>
+          </div>
+        </div>
+        <div id="commands-list-wrap" class="commands-wrap scroll-panel is-collapsed">
+          <div id="commands-list" class="command-grid"></div>
+        </div>
+      </section>
+    </main>
   </body>
 </html>
